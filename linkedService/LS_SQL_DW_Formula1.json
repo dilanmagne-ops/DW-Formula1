@@ -1,0 +1,18 @@
+{
+	"name": "LS_SQL_DW_Formula1",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"description": "Conexion al Data Warehouse de Formula 1 para las capas Bronze, Silver y Gold",
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "sql-ucb-f1-41efa47d41.database.windows.net",
+			"database": "dw_formula_1",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "adminformula1",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQEQ3RkREMkZDLUUyQjgtNEExRC04QjZGLTA4RjMzREQ1OTEyM181OGJhMDMyMi05YTg5LTQyNGQtYTNlYy0wY2RlNjAwZTVjNTkiDQp9"
+		}
+	}
+}
