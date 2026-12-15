@@ -1,0 +1,172 @@
+{
+	"name": "DF_Silver_Results",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Results_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceResults"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Results_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkResults"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaResults"
+				},
+				{
+					"name": "ConversionResults"
+				},
+				{
+					"name": "FiltrarCarrerasInvalidas"
+				},
+				{
+					"name": "EliminarDuplicadosResults"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          resultId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          grid as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          positionOrder as string,",
+				"          points as string,",
+				"          laps as string,",
+				"          time as string,",
+				"          milliseconds as string,",
+				"          fastestLap as string,",
+				"          rank as string,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as string,",
+				"          statusId as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceResults",
+				"SourceResults derive(resultId = trim(resultId),",
+				"          raceId = trim(raceId),",
+				"          driverId = trim(driverId),",
+				"          constructorId = trim(constructorId),",
+				"          number = iif(trim(number) == '\\\\N', toString(null()), trim(number)),",
+				"          grid = trim(grid),",
+				"          position = iif(trim(position) == '\\\\N', toString(null()), trim(position)),",
+				"          positionText = trim(positionText),",
+				"          positionOrder = trim(positionOrder),",
+				"          points = trim(points),",
+				"          laps = trim(laps),",
+				"          time = iif(trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          milliseconds = iif(trim(milliseconds) == '\\\\N', toString(null()), trim(milliseconds)),",
+				"          fastestLap = iif(trim(fastestLap) == '\\\\N', toString(null()), trim(fastestLap)),",
+				"          rank = iif(trim(rank) == '\\\\N', toString(null()), trim(rank)),",
+				"          fastestLapTime = iif(trim(fastestLapTime) == '\\\\N', toString(null()), trim(fastestLapTime)),",
+				"          fastestLapSpeed = iif(trim(fastestLapSpeed) == '\\\\N', toString(null()), trim(fastestLapSpeed)),",
+				"          statusId = trim(statusId)) ~> LimpiezaResults",
+				"LimpiezaResults derive(resultId = toInteger(resultId),",
+				"          raceId = toInteger(raceId),",
+				"          driverId = toInteger(driverId),",
+				"          constructorId = toInteger(constructorId),",
+				"          number = toInteger(number),",
+				"          grid = toInteger(grid),",
+				"          position = toInteger(position),",
+				"          positionOrder = toInteger(positionOrder),",
+				"          points = toDecimal(points,28,10),",
+				"          laps = toInteger(laps),",
+				"          milliseconds = toInteger(milliseconds),",
+				"          fastestLap = toInteger(fastestLap),",
+				"          rank = toInteger(rank),",
+				"          fastestLapSpeed = toDecimal(fastestLapSpeed,28,10),",
+				"          statusId = toInteger(statusId)) ~> ConversionResults",
+				"ConversionResults filter(raceId != 99999) ~> FiltrarCarrerasInvalidas",
+				"FiltrarCarrerasInvalidas aggregate(groupBy(resultId),",
+				"     raceId = first(raceId),",
+				"          driverId = first(driverId),",
+				"          constructorId = first(constructorId),",
+				"          number = first(number),",
+				"          grid = first(grid),",
+				"          position = first(position),",
+				"          positionText = first(positionText),",
+				"          positionOrder = first(positionOrder),",
+				"          points = first(points),",
+				"          laps = first(laps),",
+				"          time = first(time),",
+				"          milliseconds = first(milliseconds),",
+				"          fastestLap = first(fastestLap),",
+				"          rank = first(rank),",
+				"          fastestLapTime = first(fastestLapTime),",
+				"          fastestLapSpeed = first(fastestLapSpeed),",
+				"          statusId = first(statusId)) ~> EliminarDuplicadosResults",
+				"EliminarDuplicadosResults sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          resultId as integer,",
+				"          raceId as integer,",
+				"          driverId as integer,",
+				"          constructorId as integer,",
+				"          number as integer,",
+				"          grid as integer,",
+				"          position as integer,",
+				"          positionText as string,",
+				"          positionOrder as integer,",
+				"          points as decimal(28,10),",
+				"          laps as integer,",
+				"          time as string,",
+				"          milliseconds as integer,",
+				"          fastestLap as integer,",
+				"          rank as integer,",
+				"          fastestLapTime as string,",
+				"          fastestLapSpeed as decimal(28,10),",
+				"          statusId as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          resultId,",
+				"          raceId,",
+				"          driverId,",
+				"          constructorId,",
+				"          number,",
+				"          grid,",
+				"          position,",
+				"          positionText,",
+				"          positionOrder,",
+				"          points,",
+				"          laps,",
+				"          time,",
+				"          milliseconds,",
+				"          fastestLap,",
+				"          rank,",
+				"          fastestLapTime,",
+				"          fastestLapSpeed,",
+				"          statusId",
+				"     )) ~> SinkResults"
+			]
+		}
+	}
+}
