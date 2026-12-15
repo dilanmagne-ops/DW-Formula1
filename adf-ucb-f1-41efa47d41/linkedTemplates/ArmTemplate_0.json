@@ -4,16 +4,16 @@
 	"parameters": {
 		"factoryName": {
 			"type": "string",
-			"metadata": "Nombre de instancia de Data Factory",
+			"metadata": "Data Factory name",
 			"defaultValue": "adf-ucb-f1-41efa47d41"
 		},
 		"LS_SQL_DW_Formula1_password": {
 			"type": "secureString",
-			"metadata": "Cadena protegida para \"password\"de \"LS_SQL_DW_Formula1\""
+			"metadata": "Secure string for 'password' of 'LS_SQL_DW_Formula1'"
 		},
 		"LS_StorageAccount_Formula1_accountKey": {
 			"type": "secureString",
-			"metadata": "Cadena protegida para \"accountKey\"de \"LS_StorageAccount_Formula1\""
+			"metadata": "Secure string for 'accountKey' of 'LS_StorageAccount_Formula1'"
 		},
 		"LS_SQL_DW_Formula1_properties_typeProperties_server": {
 			"type": "string",
@@ -1150,161 +1150,117 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/DF_Bronze_Circuits')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
+			"name": "[concat(parameters('factoryName'), '/Silver_Circuits_SQL')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"folder": {
-					"name": "Bronze"
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_DW_Formula1",
+					"type": "LinkedServiceReference"
 				},
-				"type": "MappingDataFlow",
+				"folder": {
+					"name": "Silver"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [
+					{
+						"name": "circuitId",
+						"type": "int",
+						"precision": 10
+					},
+					{
+						"name": "circuitRef",
+						"type": "nvarchar"
+					},
+					{
+						"name": "name",
+						"type": "nvarchar"
+					},
+					{
+						"name": "location",
+						"type": "nvarchar"
+					},
+					{
+						"name": "country",
+						"type": "nvarchar"
+					},
+					{
+						"name": "lat",
+						"type": "decimal",
+						"precision": 28,
+						"scale": 10
+					},
+					{
+						"name": "lng",
+						"type": "decimal",
+						"precision": 28,
+						"scale": 10
+					},
+					{
+						"name": "alt",
+						"type": "decimal",
+						"precision": 28,
+						"scale": 10
+					},
+					{
+						"name": "url",
+						"type": "nvarchar"
+					}
+				],
 				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Bronze_Circuits_CSV",
-								"type": "DatasetReference"
-							},
-							"name": "SourceCircuits"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "Bronze_Circuits_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SinkCircuits"
-						}
-					],
-					"transformations": [],
-					"scriptLines": [
-						"source(output(",
-						"          circuitId as string,",
-						"          circuitRef as string,",
-						"          name as string,",
-						"          location as string,",
-						"          country as string,",
-						"          lat as string,",
-						"          lng as string,",
-						"          alt as string,",
-						"          url as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false) ~> SourceCircuits",
-						"SourceCircuits sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          circuitId as string,",
-						"          circuitRef as string,",
-						"          name as string,",
-						"          location as string,",
-						"          country as string,",
-						"          lat as string,",
-						"          lng as string,",
-						"          alt as string,",
-						"          url as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     truncate:true,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError',",
-						"     mapColumn(",
-						"          circuitId,",
-						"          circuitRef,",
-						"          name,",
-						"          location,",
-						"          country,",
-						"          lat,",
-						"          lng,",
-						"          alt,",
-						"          url",
-						"     )) ~> SinkCircuits"
-					]
+					"schema": "silver",
+					"table": "circuits"
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Bronze_Circuits_CSV')]",
-				"[concat(variables('factoryId'), '/datasets/Bronze_Circuits_SQL')]"
+				"[concat(variables('factoryId'), '/linkedServices/LS_SQL_DW_Formula1')]"
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/DF_Bronze_Constructors')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
+			"name": "[concat(parameters('factoryName'), '/Silver_Constructors_SQL')]",
+			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
-				"folder": {
-					"name": "Bronze"
+				"linkedServiceName": {
+					"referenceName": "LS_SQL_DW_Formula1",
+					"type": "LinkedServiceReference"
 				},
-				"type": "MappingDataFlow",
+				"folder": {
+					"name": "Silver"
+				},
+				"annotations": [],
+				"type": "AzureSqlTable",
+				"schema": [
+					{
+						"name": "constructorId",
+						"type": "int",
+						"precision": 10
+					},
+					{
+						"name": "constructorRef",
+						"type": "nvarchar"
+					},
+					{
+						"name": "name",
+						"type": "nvarchar"
+					},
+					{
+						"name": "nationality",
+						"type": "nvarchar"
+					},
+					{
+						"name": "url",
+						"type": "nvarchar"
+					}
+				],
 				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Bronze_Constructors_CSV",
-								"type": "DatasetReference"
-							},
-							"name": "SourceConstructors"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "Bronze_Constructors_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SinkConstructors"
-						}
-					],
-					"transformations": [],
-					"scriptLines": [
-						"source(output(",
-						"          constructorId as string,",
-						"          constructorRef as string,",
-						"          name as string,",
-						"          nationality as string,",
-						"          url as string",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     ignoreNoFilesFound: false) ~> SourceConstructors",
-						"SourceConstructors sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          constructorId as string,",
-						"          constructorRef as string,",
-						"          name as string,",
-						"          nationality as string,",
-						"          url as string",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     truncate:true,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError',",
-						"     mapColumn(",
-						"          constructorId,",
-						"          constructorRef,",
-						"          name,",
-						"          nationality,",
-						"          url",
-						"     )) ~> SinkConstructors"
-					]
+					"schema": "silver",
+					"table": "constructors"
 				}
 			},
 			"dependsOn": [
-				"[concat(variables('factoryId'), '/datasets/Bronze_Constructors_CSV')]",
-				"[concat(variables('factoryId'), '/datasets/Bronze_Constructors_SQL')]"
+				"[concat(variables('factoryId'), '/linkedServices/LS_SQL_DW_Formula1')]"
 			]
 		}
 	]
