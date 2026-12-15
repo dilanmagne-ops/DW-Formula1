@@ -1,0 +1,79 @@
+{
+	"name": "DF_Bronze_Qualifying",
+	"properties": {
+		"folder": {
+			"name": "Bronze"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Qualifying_CSV",
+						"type": "DatasetReference"
+					},
+					"name": "SourceQualifying"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Qualifying_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkQualifying"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> SourceQualifying",
+				"SourceQualifying sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          qualifyId,",
+				"          raceId,",
+				"          driverId,",
+				"          constructorId,",
+				"          number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3",
+				"     )) ~> SinkQualifying"
+			]
+		}
+	}
+}
