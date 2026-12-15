@@ -1,0 +1,102 @@
+{
+	"name": "DF_Silver_Qualifying",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Qualifying_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceQualifying"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Qualifying_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkQualifying"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaQualifying"
+				},
+				{
+					"name": "ConversionQualifying"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceQualifying",
+				"SourceQualifying derive(qualifyId = trim(qualifyId),",
+				"          raceId = trim(raceId),",
+				"          driverId = trim(driverId),",
+				"          constructorId = trim(constructorId),",
+				"          number = trim(number),",
+				"          position = trim(position),",
+				"          q1 = iif(trim(q1) == '\\\\N', toString(null()), trim(q1)),",
+				"          q2 = iif(trim(q2) == '\\\\N', toString(null()), trim(q2)),",
+				"          q3 = iif(trim(q3) == '\\\\N', toString(null()), trim(q3))) ~> LimpiezaQualifying",
+				"LimpiezaQualifying derive(qualifyId = toInteger(qualifyId),",
+				"          raceId = toInteger(raceId),",
+				"          driverId = toInteger(driverId),",
+				"          constructorId = toInteger(constructorId),",
+				"          number = toInteger(number),",
+				"          position = toInteger(position)) ~> ConversionQualifying",
+				"ConversionQualifying sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          qualifyId as integer,",
+				"          raceId as integer,",
+				"          driverId as integer,",
+				"          constructorId as integer,",
+				"          number as integer,",
+				"          position as integer,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          qualifyId,",
+				"          raceId,",
+				"          driverId,",
+				"          constructorId,",
+				"          number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3",
+				"     )) ~> SinkQualifying"
+			]
+		}
+	}
+}
