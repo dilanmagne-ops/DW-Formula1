@@ -1,0 +1,156 @@
+{
+	"name": "DF_Silver_Races",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Races_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceRaces"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Races_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkRaces"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaRaces"
+				},
+				{
+					"name": "ConversionRaces"
+				},
+				{
+					"name": "FechasRaces"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          raceId as string,",
+				"          year as string,",
+				"          round as string,",
+				"          circuitId as string,",
+				"          name as string,",
+				"          date as string,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as string,",
+				"          fp1_time as string,",
+				"          fp2_date as string,",
+				"          fp2_time as string,",
+				"          fp3_date as string,",
+				"          fp3_time as string,",
+				"          quali_date as string,",
+				"          quali_time as string,",
+				"          sprint_date as string,",
+				"          sprint_time as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceRaces",
+				"SourceRaces derive(raceId = trim(raceId),",
+				"          year = trim(year),",
+				"          round = trim(round),",
+				"          circuitId = trim(circuitId),",
+				"          name = initCap(lower(trim(name))),",
+				"          date = trim(date),",
+				"          time = iif(trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          url = trim(url),",
+				"          fp1_date = iif(trim(fp1_date) == '\\\\N', toString(null()), trim(fp1_date)),",
+				"          fp1_time = iif(trim(fp1_time) == '\\\\N', toString(null()), trim(fp1_time)),",
+				"          fp2_date = iif(trim(fp2_date) == '\\\\N', toString(null()), trim(fp2_date)),",
+				"          fp2_time = iif(trim(fp2_time) == '\\\\N', toString(null()), trim(fp2_time)),",
+				"          fp3_date = iif(trim(fp3_date) == '\\\\N', toString(null()), trim(fp3_date)),",
+				"          fp3_time = iif(trim(fp3_time) == '\\\\N', toString(null()), trim(fp3_time)),",
+				"          quali_date = iif(trim(quali_date) == '\\\\N', toString(null()), trim(quali_date)),",
+				"          quali_time = iif(trim(quali_time) == '\\\\N', toString(null()), trim(quali_time)),",
+				"          sprint_date = iif(trim(sprint_date) == '\\\\N', toString(null()), trim(sprint_date)),",
+				"          sprint_time = iif(trim(sprint_time) == '\\\\N', toString(null()), trim(sprint_time))) ~> LimpiezaRaces",
+				"LimpiezaRaces derive(raceId = toInteger(raceId),",
+				"          year = toInteger(year),",
+				"          round = toInteger(round),",
+				"          circuitId = toInteger(circuitId)) ~> ConversionRaces",
+				"ConversionRaces derive(date = case(\r",
+				"    isDate(date, 'yyyy-MM-dd'), toDate(date, 'yyyy-MM-dd'),\r",
+				"    isDate(date, 'dd/MM/yyyy'), toDate(date, 'dd/MM/yyyy'),\r",
+				"    isDate(date, 'MM-dd-yyyy'), toDate(date, 'MM-dd-yyyy'),\r",
+				"    toDate(null())\r",
+				"),",
+				"          fp1_time = toTimestamp(concat('1970-01-01 ', fp1_time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          fp2_time = toTimestamp(concat('1970-01-01 ', fp2_time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          fp3_time = toTimestamp(concat('1970-01-01 ', fp3_time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          quali_time = toTimestamp(concat('1970-01-01 ', quali_time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          sprint_time = toTimestamp(concat('1970-01-01 ', sprint_time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          time = toTimestamp(concat('1970-01-01 ', time), 'yyyy-MM-dd HH:mm:ss'),",
+				"          fp1_date = toDate(fp1_date, 'yyyy-MM-dd'),",
+				"          fp2_date = toDate(fp2_date, 'yyyy-MM-dd'),",
+				"          fp3_date = toDate(fp3_date, 'yyyy-MM-dd'),",
+				"          quali_date = toDate(quali_date, 'yyyy-MM-dd'),",
+				"          sprint_date = toDate(sprint_date, 'yyyy-MM-dd')) ~> FechasRaces",
+				"FechasRaces sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          raceId as integer,",
+				"          year as integer,",
+				"          round as integer,",
+				"          circuitId as integer,",
+				"          name as string,",
+				"          date as date,",
+				"          time as timestamp,",
+				"          url as string,",
+				"          fp1_date as date,",
+				"          fp1_time as timestamp,",
+				"          fp2_date as date,",
+				"          fp2_time as timestamp,",
+				"          fp3_date as date,",
+				"          fp3_time as timestamp,",
+				"          quali_date as date,",
+				"          quali_time as timestamp,",
+				"          sprint_date as date,",
+				"          sprint_time as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          raceId,",
+				"          year,",
+				"          round,",
+				"          circuitId,",
+				"          name,",
+				"          date,",
+				"          time,",
+				"          url,",
+				"          fp1_date,",
+				"          fp1_time,",
+				"          fp2_date,",
+				"          fp2_time,",
+				"          fp3_date,",
+				"          fp3_time,",
+				"          quali_date,",
+				"          quali_time,",
+				"          sprint_date,",
+				"          sprint_time",
+				"     )) ~> SinkRaces"
+			]
+		}
+	}
+}

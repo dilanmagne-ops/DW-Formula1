@@ -1,0 +1,69 @@
+{
+	"name": "DF_Silver_Status",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Status_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceStatus"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Status_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkStatus"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaStatus"
+				},
+				{
+					"name": "ConversionStatus"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          statusId as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceStatus",
+				"SourceStatus derive(statusId = trim(statusId),",
+				"          status = trim(status)) ~> LimpiezaStatus",
+				"LimpiezaStatus derive(statusId = toInteger(statusId)) ~> ConversionStatus",
+				"ConversionStatus sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          statusId as integer,",
+				"          status as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          statusId,",
+				"          status",
+				"     )) ~> SinkStatus"
+			]
+		}
+	}
+}
