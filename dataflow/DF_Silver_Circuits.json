@@ -1,0 +1,100 @@
+{
+	"name": "DF_Silver_Circuits",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Circuits_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceCircuits"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Circuits_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkCircuits"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaCircuits"
+				},
+				{
+					"name": "ConversionCircuits"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceCircuits",
+				"SourceCircuits derive(circuitId = trim(circuitId),",
+				"          circuitRef = trim(circuitRef),",
+				"          name = trim(name),",
+				"          location = upper(trim(location)),",
+				"          country = upper(trim(country)),",
+				"          lat = trim(lat),",
+				"          alt = iif(trim(alt) == 'N/A', toString(null()), trim(alt)),",
+				"          url = trim(url),",
+				"          lng = trim(lng)) ~> LimpiezaCircuits",
+				"LimpiezaCircuits derive(circuitId = toInteger(circuitId),",
+				"          lat = toDecimal(lat, 28, 10),",
+				"          lng = toDecimal(lng, 28, 10),",
+				"          alt = toDecimal(alt, 28, 10)) ~> ConversionCircuits",
+				"ConversionCircuits sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuitId as integer,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as decimal(28,10),",
+				"          lng as decimal(28,10),",
+				"          alt as decimal(28,10),",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          circuitId,",
+				"          circuitRef,",
+				"          name,",
+				"          location,",
+				"          country,",
+				"          lat,",
+				"          lng,",
+				"          alt,",
+				"          url",
+				"     )) ~> SinkCircuits"
+			]
+		}
+	}
+}

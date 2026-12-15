@@ -1,0 +1,74 @@
+{
+	"name": "DF_Silver_Constructors",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Constructors_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceConstructors"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Constructors_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkConstructors"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaConstructors"
+				},
+				{
+					"name": "ConversionConstructors"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          constructorId as string,",
+				"          constructorRef as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceConstructors",
+				"SourceConstructors derive(constructorId = trim(constructorId),",
+				"          constructorRef = trim(constructorRef),",
+				"          name = trim(name),",
+				"          nationality = iif(trim(nationality) == '', toString(null()), upper(trim(nationality))),",
+				"          url = trim(url)) ~> LimpiezaConstructors",
+				"LimpiezaConstructors derive(constructorId = toInteger(constructorId)) ~> ConversionConstructors",
+				"ConversionConstructors sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructorId as integer,",
+				"          constructorRef as string,",
+				"          name as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkConstructors"
+			]
+		}
+	}
+}

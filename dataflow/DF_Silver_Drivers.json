@@ -1,0 +1,111 @@
+{
+	"name": "DF_Silver_Drivers",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Bronze_Drivers_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceDrivers"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Drivers_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkDrivers"
+				}
+			],
+			"transformations": [
+				{
+					"name": "LimpiezaDrivers"
+				},
+				{
+					"name": "ConversionDrivers"
+				},
+				{
+					"name": "FechasDrivers"
+				},
+				{
+					"name": "EliminarDuplicadosDrivers"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driverId as string,",
+				"          driverRef as string,",
+				"          number as string,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceDrivers",
+				"SourceDrivers derive(driverId = trim(driverId),",
+				"          driverRef = trim(driverRef),",
+				"          number = iif(trim(number) == '\\\\N', toString(null()), trim(number)),",
+				"          code = iif(trim(code) == '\\\\N', toString(null()), upper(trim(code))),",
+				"          forename = initCap(lower(trim(forename))),",
+				"          surname = initCap(lower(trim(surname))),",
+				"          dob = trim(dob),",
+				"          nationality = upper(trim(nationality)),",
+				"          url = trim(url)) ~> LimpiezaDrivers",
+				"LimpiezaDrivers derive(driverId = toInteger(driverId),",
+				"          number = toInteger(number)) ~> ConversionDrivers",
+				"ConversionDrivers derive(dob = case(\r",
+				"    isDate(dob, 'yyyy-MM-dd'),\r",
+				"    toDate(dob, 'yyyy-MM-dd'),\r",
+				"    isDate(dob, 'dd/MM/yyyy'),\r",
+				"    toDate(dob, 'dd/MM/yyyy'),\r",
+				"    isDate(dob, 'MM-dd-yyyy'),\r",
+				"    toDate(dob, 'MM-dd-yyyy'),\r",
+				"    toDate(null())\r",
+				")) ~> FechasDrivers",
+				"FechasDrivers aggregate(groupBy(driverId),",
+				"     driverRef = first(driverRef),",
+				"          number = first(number),",
+				"          code = first(code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          dob = first(dob),",
+				"          nationality = first(nationality),",
+				"          url = first(url)) ~> EliminarDuplicadosDrivers",
+				"EliminarDuplicadosDrivers sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driverId as integer,",
+				"          driverRef as string,",
+				"          number as integer,",
+				"          code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string,",
+				"          url as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkDrivers"
+			]
+		}
+	}
+}
