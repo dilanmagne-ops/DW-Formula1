@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "adf-ucb-f1-41efa47d41"
+		},
+		"LS_SQL_DW_Formula1_password": {
+			"value": ""
+		},
+		"LS_StorageAccount_Formula1_accountKey": {
+			"value": ""
+		},
+		"LS_SQL_DW_Formula1_properties_typeProperties_server": {
+			"value": "sql-ucb-f1-41efa47d41.database.windows.net"
+		},
+		"LS_SQL_DW_Formula1_properties_typeProperties_database": {
+			"value": "dw_formula_1"
+		},
+		"LS_SQL_DW_Formula1_properties_typeProperties_userName": {
+			"value": "adminformula1"
+		},
+		"LS_StorageAccount_Formula1_properties_typeProperties_url": {
+			"value": "https://stucbf141efa47d41.dfs.core.windows.net/"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
