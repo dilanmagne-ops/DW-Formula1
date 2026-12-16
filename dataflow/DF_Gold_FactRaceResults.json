@@ -64,15 +64,7 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError',",
-				"     mapColumn(",
-				"          race_id,",
-				"          season_year,",
-				"          round_number,",
-				"          race_name,",
-				"          race_date,",
-				"          race_time_utc",
-				"     )) ~> SinkFactRaceResults"
+				"     errorHandlingOption: 'stopOnFirstError') ~> SinkFactRaceResults"
 			]
 		}
 	}
