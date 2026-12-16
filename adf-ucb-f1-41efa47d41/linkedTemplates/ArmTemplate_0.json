@@ -1150,7 +1150,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Silver_Circuits_SQL')]",
+			"name": "[concat(parameters('factoryName'), '/Gold_DimCircuit_SQL')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1159,58 +1159,58 @@
 					"type": "LinkedServiceReference"
 				},
 				"folder": {
-					"name": "Silver"
+					"name": "Gold"
 				},
 				"annotations": [],
 				"type": "AzureSqlTable",
 				"schema": [
 					{
-						"name": "circuitId",
+						"name": "circuit_sk",
 						"type": "int",
 						"precision": 10
 					},
 					{
-						"name": "circuitRef",
-						"type": "nvarchar"
+						"name": "circuit_id",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "name",
-						"type": "nvarchar"
+						"name": "circuit_ref",
+						"type": "varchar"
+					},
+					{
+						"name": "circuit_name",
+						"type": "varchar"
 					},
 					{
 						"name": "location",
-						"type": "nvarchar"
+						"type": "varchar"
 					},
 					{
 						"name": "country",
-						"type": "nvarchar"
+						"type": "varchar"
 					},
 					{
-						"name": "lat",
+						"name": "latitude",
 						"type": "decimal",
-						"precision": 28,
-						"scale": 10
+						"precision": 9,
+						"scale": 6
 					},
 					{
-						"name": "lng",
+						"name": "longitude",
 						"type": "decimal",
-						"precision": 28,
-						"scale": 10
+						"precision": 9,
+						"scale": 6
 					},
 					{
-						"name": "alt",
-						"type": "decimal",
-						"precision": 28,
-						"scale": 10
-					},
-					{
-						"name": "url",
-						"type": "nvarchar"
+						"name": "altitude_m",
+						"type": "int",
+						"precision": 10
 					}
 				],
 				"typeProperties": {
-					"schema": "silver",
-					"table": "circuits"
+					"schema": "gold",
+					"table": "dim_circuit"
 				}
 			},
 			"dependsOn": [
@@ -1218,7 +1218,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('factoryName'), '/Silver_Constructors_SQL')]",
+			"name": "[concat(parameters('factoryName'), '/Gold_DimConstructor_SQL')]",
 			"type": "Microsoft.DataFactory/factories/datasets",
 			"apiVersion": "2018-06-01",
 			"properties": {
@@ -1227,36 +1227,37 @@
 					"type": "LinkedServiceReference"
 				},
 				"folder": {
-					"name": "Silver"
+					"name": "Gold"
 				},
 				"annotations": [],
 				"type": "AzureSqlTable",
 				"schema": [
 					{
-						"name": "constructorId",
+						"name": "constructor_sk",
 						"type": "int",
 						"precision": 10
 					},
 					{
-						"name": "constructorRef",
-						"type": "nvarchar"
+						"name": "constructor_id",
+						"type": "int",
+						"precision": 10
 					},
 					{
-						"name": "name",
-						"type": "nvarchar"
+						"name": "constructor_ref",
+						"type": "varchar"
+					},
+					{
+						"name": "constructor_name",
+						"type": "varchar"
 					},
 					{
 						"name": "nationality",
-						"type": "nvarchar"
-					},
-					{
-						"name": "url",
-						"type": "nvarchar"
+						"type": "varchar"
 					}
 				],
 				"typeProperties": {
-					"schema": "silver",
-					"table": "constructors"
+					"schema": "gold",
+					"table": "dim_constructor"
 				}
 			},
 			"dependsOn": [
