@@ -39,7 +39,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    circuitRef AS circuit_ref,\\n    [name] AS circuit_name,\\n    location,\\n    country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\nFROM silver.circuits',",
+				"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    circuitRef AS circuit_ref,\\n    [name] AS circuit_name,\\n    location,\\n    country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\n\\nFROM silver.circuits AS src\\n\\nWHERE NOT EXISTS (\\n    SELECT 1\\n    FROM gold.dim_circuit AS d\\n    WHERE d.circuit_id = src.circuitId\\n)',",
 				"     format: 'query') ~> SourceCircuits",
 				"SourceCircuits sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",

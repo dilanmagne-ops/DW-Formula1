@@ -37,7 +37,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'SELECT\\n    raceId AS race_id,\\n    CAST([year] AS SMALLINT) AS season_year,\\n    CAST([round] AS TINYINT) AS round_number,\\n    [name] AS race_name,\\n    [date] AS race_date,\\n    CAST([time] AS TIME(0)) AS race_time_utc\\nFROM silver.races',",
+				"     query: 'SELECT\\n    raceId AS race_id,\\n    CAST([year] AS SMALLINT) AS season_year,\\n    CAST([round] AS TINYINT) AS round_number,\\n    [name] AS race_name,\\n    [date] AS race_date,\\n    CAST([time] AS TIME(0)) AS race_time_utc\\nFROM silver.races AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_race AS d\\n    WHERE d.race_id = src.raceId\\n)',",
 				"     format: 'query') ~> SourceRaces",
 				"SourceRaces sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",

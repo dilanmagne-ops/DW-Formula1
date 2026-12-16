@@ -40,7 +40,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'SELECT\\n    driverId AS driver_id,\\n    driverRef AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    code AS driver_code,\\n    forename,\\n    surname,\\n    TRIM(CONCAT(forename, \\' \\', surname)) AS full_name,\\n    dob,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.drivers',",
+				"     query: 'SELECT\\n    driverId AS driver_id,\\n    driverRef AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    code AS driver_code,\\n    forename,\\n    surname,\\n    TRIM(CONCAT(forename, \\' \\', surname)) AS full_name,\\n    dob,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.drivers AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_driver AS d\\n    WHERE d.driver_id = src.driverId\\n)',",
 				"     format: 'query') ~> SourceDrivers",
 				"SourceDrivers sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
