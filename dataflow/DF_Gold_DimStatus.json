@@ -1,0 +1,73 @@
+{
+	"name": "DF_Gold_DimStatus",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Status_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceStatus"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Gold_DimStatus_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkDimStatus"
+				}
+			],
+			"transformations": [
+				{
+					"name": "DerivadosStatus"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          statusId as integer,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> SourceStatus",
+				"SourceStatus derive(status_category = case(\r",
+				"    statusId == 1 || startsWith(status, '+'),\r",
+				"    'Finished',\r",
+				"\r",
+				"    in([3,4,20,104,130], statusId),\r",
+				"    'Accident',\r",
+				"\r",
+				"    in([5,6,7,8,9,10,21,22,23,24,25,26,27,28,29,30,32,33,34,36,37,38,39,40,41,42,43,44,46,47,48,49,51,56,59,61,63,64,65,66,67,69,70,71,72,75,76,79,80,83,84,85,86,87,91,93,94,95,98,99,101,102,103,105,106,108,109,110,121,126,129,131,132,135,136,140,141], statusId),\r",
+				"    'Mechanical',\r",
+				"\r",
+				"    'Other'\r",
+				"),",
+				"          is_finished_flag = statusId == 1 || startsWith(status, '+')) ~> DerivadosStatus",
+				"DerivadosStatus sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          statusId,",
+				"          status_description = status,",
+				"          status_category,",
+				"          is_finished_flag",
+				"     )) ~> SinkDimStatus"
+			]
+		}
+	}
+}
