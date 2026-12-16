@@ -39,7 +39,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     query: 'SELECT DISTINCT\\n    CONVERT(INT, CONVERT(CHAR(8), [date], 112)) AS date_sk,\\n    [date] AS full_date,\\n    CAST(YEAR([date]) AS SMALLINT) AS [year],\\n    CONCAT((YEAR([date]) / 10) * 10, \\'s\\') AS decade,\\n    CAST(DATEPART(QUARTER, [date]) AS TINYINT) AS [quarter],\\n    CAST(MONTH([date]) AS TINYINT) AS [month],\\n    DATENAME(MONTH, [date]) AS month_name,\\n    DATENAME(WEEKDAY, [date]) AS day_of_week\\nFROM silver.races\\nWHERE [date] IS NOT NULL',",
+				"     query: 'SELECT DISTINCT\\n    CONVERT(INT, CONVERT(CHAR(8), r.[date], 112)) AS date_sk,\\n    r.[date] AS full_date,\\n    CAST(YEAR(r.[date]) AS SMALLINT) AS [year],\\n    CONCAT((YEAR(r.[date]) / 10) * 10, \\'s\\') AS decade,\\n    CAST(DATEPART(QUARTER, r.[date]) AS TINYINT) AS [quarter],\\n    CAST(MONTH(r.[date]) AS TINYINT) AS [month],\\n    DATENAME(MONTH, r.[date]) AS month_name,\\n    DATENAME(WEEKDAY, r.[date]) AS day_of_week\\nFROM silver.races r\\nWHERE r.[date] IS NOT NULL\\nAND NOT EXISTS (\\n    SELECT 1\\n    FROM gold.dim_date d\\n    WHERE d.date_sk =\\n        CONVERT(INT, CONVERT(CHAR(8), r.[date], 112))\\n)',",
 				"     format: 'query') ~> SourceRaces",
 				"SourceRaces sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
