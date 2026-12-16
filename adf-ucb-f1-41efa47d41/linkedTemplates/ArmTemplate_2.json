@@ -221,7 +221,7 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    circuitRef AS circuit_ref,\\n    [name] AS circuit_name,\\n    location,\\n    country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\nFROM silver.circuits',",
+						"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    circuitRef AS circuit_ref,\\n    [name] AS circuit_name,\\n    location,\\n    country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\n\\nFROM silver.circuits AS src\\n\\nWHERE NOT EXISTS (\\n    SELECT 1\\n    FROM gold.dim_circuit AS d\\n    WHERE d.circuit_id = src.circuitId\\n)',",
 						"     format: 'query') ~> SourceCircuits",
 						"SourceCircuits sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
@@ -298,7 +298,7 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    constructorId AS constructor_id,\\n    constructorRef AS constructor_ref,\\n    [name] AS constructor_name,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.constructors',",
+						"     query: 'SELECT\\n    constructorId AS constructor_id,\\n    constructorRef AS constructor_ref,\\n    [name] AS constructor_name,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.constructors AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_constructor AS d\\n    WHERE d.constructor_id = src.constructorId\\n)',",
 						"     format: 'query') ~> SourceConstructors",
 						"SourceConstructors sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
@@ -452,7 +452,7 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    driverId AS driver_id,\\n    driverRef AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    code AS driver_code,\\n    forename,\\n    surname,\\n    TRIM(CONCAT(forename, \\' \\', surname)) AS full_name,\\n    dob,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.drivers',",
+						"     query: 'SELECT\\n    driverId AS driver_id,\\n    driverRef AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    code AS driver_code,\\n    forename,\\n    surname,\\n    TRIM(CONCAT(forename, \\' \\', surname)) AS full_name,\\n    dob,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.drivers AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_driver AS d\\n    WHERE d.driver_id = src.driverId\\n)',",
 						"     format: 'query') ~> SourceDrivers",
 						"SourceDrivers sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
@@ -533,7 +533,7 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    raceId AS race_id,\\n    CAST([year] AS SMALLINT) AS season_year,\\n    CAST([round] AS TINYINT) AS round_number,\\n    [name] AS race_name,\\n    [date] AS race_date,\\n    CAST([time] AS TIME(0)) AS race_time_utc\\nFROM silver.races',",
+						"     query: 'SELECT\\n    raceId AS race_id,\\n    CAST([year] AS SMALLINT) AS season_year,\\n    CAST([round] AS TINYINT) AS round_number,\\n    [name] AS race_name,\\n    [date] AS race_date,\\n    CAST([time] AS TIME(0)) AS race_time_utc\\nFROM silver.races AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_race AS d\\n    WHERE d.race_id = src.raceId\\n)',",
 						"     format: 'query') ~> SourceRaces",
 						"SourceRaces sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
@@ -608,7 +608,8 @@
 						"     allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     format: 'table') ~> SourceStatus",
+						"     query: 'SELECT statusId, [status]\\nFROM silver.[status] AS src\\nWHERE NOT EXISTS (\\n    SELECT 1 FROM gold.dim_status AS d\\n    WHERE d.status_id = src.statusId\\n)',",
+						"     format: 'query') ~> SourceStatus",
 						"SourceStatus derive(status_category = case(\r",
 						"    statusId == 1 || startsWith(status, '+'),\r",
 						"    'Finished',\r",
@@ -645,6 +646,211 @@
 						"          status_category,",
 						"          is_finished_flag",
 						"     )) ~> SinkDimStatus"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DF_Gold_FactPitStops')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "Gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Silver_PitStops_SQL",
+								"type": "DatasetReference"
+							},
+							"name": "SourcePitStops"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "Gold_FactPitStops_SQL",
+								"type": "DatasetReference"
+							},
+							"name": "SinkFactPitStops"
+						}
+					],
+					"transformations": [],
+					"scriptLines": [
+						"source(output(",
+						"          race_sk as integer,",
+						"          date_sk as integer,",
+						"          driver_sk as integer,",
+						"          constructor_sk as integer,",
+						"          circuit_sk as integer,",
+						"          stop_number as integer,",
+						"          lap_number as short,",
+						"          duration_ms as integer,",
+						"          duration_sec as decimal(8,3)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     query: 'SELECT\\n    dr.race_sk,\\n    dd.date_sk,\\n    dp.driver_sk,\\n    dc.constructor_sk,\\n    dci.circuit_sk,\\n\\n    CAST(ps.[stop] AS TINYINT) AS stop_number,\\n    CAST(ps.lap AS SMALLINT) AS lap_number,\\n    CAST(ps.milliseconds AS INT) AS duration_ms,\\n\\n    CAST(\\n        ps.milliseconds / 1000.0\\n        AS DECIMAL(8,3)\\n    ) AS duration_sec\\n\\nFROM silver.pit_stops ps\\n\\nINNER JOIN silver.races r\\n    ON ps.raceId = r.raceId\\n\\nINNER JOIN silver.results res\\n    ON ps.raceId = res.raceId\\n    AND ps.driverId = res.driverId\\n\\nINNER JOIN gold.dim_race dr\\n    ON ps.raceId = dr.race_id\\n\\nINNER JOIN gold.dim_date dd\\n    ON r.[date] = dd.full_date\\n\\nINNER JOIN gold.dim_driver dp\\n    ON ps.driverId = dp.driver_id\\n\\nINNER JOIN gold.dim_constructor dc\\n    ON res.constructorId = dc.constructor_id\\n\\nINNER JOIN gold.dim_circuit dci\\n    ON r.circuitId = dci.circuit_id\\n\\nWHERE ps.[stop] BETWEEN 1 AND 255\\n    AND ps.lap BETWEEN 1 AND 32767\\n    AND ps.milliseconds > 0',",
+						"     format: 'query') ~> SourcePitStops",
+						"SourcePitStops sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          pit_stop_sk as long,",
+						"          race_sk as integer,",
+						"          date_sk as integer,",
+						"          driver_sk as integer,",
+						"          constructor_sk as integer,",
+						"          circuit_sk as integer,",
+						"          stop_number as integer,",
+						"          lap_number as integer,",
+						"          duration_ms as integer,",
+						"          duration_sec as decimal(8,3),",
+						"          {_loaded_at} as timestamp",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     truncate:true,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError',",
+						"     mapColumn(",
+						"          race_sk,",
+						"          date_sk,",
+						"          driver_sk,",
+						"          constructor_sk,",
+						"          circuit_sk,",
+						"          stop_number,",
+						"          lap_number,",
+						"          duration_ms,",
+						"          duration_sec",
+						"     )) ~> SinkFactPitStops"
+					]
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/DF_Gold_FactRaceResults')]",
+			"type": "Microsoft.DataFactory/factories/dataflows",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"folder": {
+					"name": "Gold"
+				},
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"dataset": {
+								"referenceName": "Silver_Results_SQL",
+								"type": "DatasetReference"
+							},
+							"name": "SourceResults"
+						}
+					],
+					"sinks": [
+						{
+							"dataset": {
+								"referenceName": "Gold_FactRaceResults_SQL",
+								"type": "DatasetReference"
+							},
+							"name": "SinkFactRaceResults"
+						}
+					],
+					"transformations": [],
+					"scriptLines": [
+						"source(output(",
+						"          result_id as integer,",
+						"          race_sk as integer,",
+						"          date_sk as integer,",
+						"          driver_sk as integer,",
+						"          constructor_sk as integer,",
+						"          circuit_sk as integer,",
+						"          status_sk as integer,",
+						"          grid_position as short,",
+						"          final_position as short,",
+						"          position_order as short,",
+						"          points as decimal(6,2),",
+						"          laps_completed as short,",
+						"          race_time_ms as long,",
+						"          fastest_lap_ms as integer,",
+						"          fastest_lap_speed_kph as decimal(6,3),",
+						"          is_win as integer,",
+						"          is_podium as integer,",
+						"          is_dnf as integer,",
+						"          positions_gained as short,",
+						"          driver_age_at_race as decimal(4,1)",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     isolationLevel: 'READ_UNCOMMITTED',",
+						"     query: 'SELECT\\n    r.resultId AS result_id,\\n\\n    ra.race_sk,\\n    dt.date_sk,\\n    d.driver_sk,\\n    c.constructor_sk,\\n    ci.circuit_sk,\\n    s.status_sk,\\n\\n    CAST(r.grid AS SMALLINT) AS grid_position,\\n\\n    CAST(r.[position] AS SMALLINT) AS final_position,\\n\\n    CAST(r.positionOrder AS SMALLINT) AS position_order,\\n\\n    CAST(r.points AS DECIMAL(6,2)) AS points,\\n\\n    CAST(r.laps AS SMALLINT) AS laps_completed,\\n\\n    CAST(r.milliseconds AS BIGINT) AS race_time_ms,\\n\\n    DATEDIFF(\\n        MILLISECOND,\\n        CAST(\\'00:00:00\\' AS TIME(3)),\\n        TRY_CAST(\\n            CONCAT(\\'00:\\', r.fastestLapTime)\\n            AS TIME(3)\\n        )\\n    ) AS fastest_lap_ms,\\n\\n    CAST(r.fastestLapSpeed AS DECIMAL(6,3))\\n        AS fastest_lap_speed_kph,\\n\\n    CAST(\\n        CASE\\n            WHEN r.[position] = 1 THEN 1\\n            ELSE 0\\n        END AS TINYINT\\n    ) AS is_win,\\n\\n    CAST(\\n        CASE\\n            WHEN r.[position] BETWEEN 1 AND 3 THEN 1\\n            ELSE 0\\n        END AS TINYINT\\n    ) AS is_podium,\\n\\n    CAST(\\n        CASE\\n            WHEN s.is_finished_flag = 1 THEN 0\\n            ELSE 1\\n        END AS TINYINT\\n    ) AS is_dnf,\\n\\n    CAST(\\n        CASE\\n            WHEN r.grid > 0\\n                 AND r.[position] IS NOT NULL\\n            THEN r.grid - r.[position]\\n            ELSE NULL\\n        END AS SMALLINT\\n    ) AS positions_gained,\\n\\n    CAST(\\n        DATEDIFF(DAY, d.dob, ra.race_date) / 365.2425\\n        AS DECIMAL(4,1)\\n    ) AS driver_age_at_race\\n\\nFROM silver.results r\\n\\nINNER JOIN silver.races sr\\n    ON r.raceId = sr.raceId\\n\\nINNER JOIN gold.dim_race ra\\n    ON r.raceId = ra.race_id\\n\\nINNER JOIN gold.dim_date dt\\n    ON sr.[date] = dt.full_date\\n\\nINNER JOIN gold.dim_driver d\\n    ON r.driverId = d.driver_id\\n\\nINNER JOIN gold.dim_constructor c\\n    ON r.constructorId = c.constructor_id\\n\\nINNER JOIN gold.dim_circuit ci\\n    ON sr.circuitId = ci.circuit_id\\n\\nINNER JOIN gold.dim_status s\\n    ON r.statusId = s.status_id\\n\\nWHERE r.points >= 0',",
+						"     format: 'query') ~> SourceResults",
+						"SourceResults sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     input(",
+						"          result_sk as long,",
+						"          result_id as integer,",
+						"          race_sk as integer,",
+						"          date_sk as integer,",
+						"          driver_sk as integer,",
+						"          constructor_sk as integer,",
+						"          circuit_sk as integer,",
+						"          status_sk as integer,",
+						"          grid_position as integer,",
+						"          final_position as integer,",
+						"          position_order as integer,",
+						"          points as decimal(6,2),",
+						"          laps_completed as integer,",
+						"          race_time_ms as long,",
+						"          fastest_lap_ms as integer,",
+						"          fastest_lap_speed_kph as decimal(6,3),",
+						"          is_win as integer,",
+						"          is_podium as integer,",
+						"          is_dnf as integer,",
+						"          positions_gained as integer,",
+						"          driver_age_at_race as decimal(4,1),",
+						"          {_loaded_at} as timestamp",
+						"     ),",
+						"     deletable:false,",
+						"     insertable:true,",
+						"     updateable:false,",
+						"     upsertable:false,",
+						"     truncate:true,",
+						"     format: 'table',",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true,",
+						"     errorHandlingOption: 'stopOnFirstError',",
+						"     mapColumn(",
+						"          result_id,",
+						"          race_sk,",
+						"          date_sk,",
+						"          driver_sk,",
+						"          constructor_sk,",
+						"          circuit_sk,",
+						"          status_sk,",
+						"          grid_position,",
+						"          final_position,",
+						"          position_order,",
+						"          points,",
+						"          laps_completed,",
+						"          race_time_ms,",
+						"          fastest_lap_ms,",
+						"          fastest_lap_speed_kph,",
+						"          is_win,",
+						"          is_podium,",
+						"          is_dnf,",
+						"          positions_gained,",
+						"          driver_age_at_race",
+						"     )) ~> SinkFactRaceResults"
 					]
 				}
 			},
@@ -1569,211 +1775,6 @@
 						"          statusId,",
 						"          status",
 						"     )) ~> SinkStatus"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/DF_Gold_FactRaceResults')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "Gold"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Silver_Results_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SourceResults"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "Gold_FactRaceResults_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SinkFactRaceResults"
-						}
-					],
-					"transformations": [],
-					"scriptLines": [
-						"source(output(",
-						"          result_id as integer,",
-						"          race_sk as integer,",
-						"          date_sk as integer,",
-						"          driver_sk as integer,",
-						"          constructor_sk as integer,",
-						"          circuit_sk as integer,",
-						"          status_sk as integer,",
-						"          grid_position as short,",
-						"          final_position as short,",
-						"          position_order as short,",
-						"          points as decimal(6,2),",
-						"          laps_completed as short,",
-						"          race_time_ms as long,",
-						"          fastest_lap_ms as integer,",
-						"          fastest_lap_speed_kph as decimal(6,3),",
-						"          is_win as integer,",
-						"          is_podium as integer,",
-						"          is_dnf as integer,",
-						"          positions_gained as short,",
-						"          driver_age_at_race as decimal(4,1)",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    r.resultId AS result_id,\\n\\n    ra.race_sk,\\n    dt.date_sk,\\n    d.driver_sk,\\n    c.constructor_sk,\\n    ci.circuit_sk,\\n    s.status_sk,\\n\\n    CAST(r.grid AS SMALLINT) AS grid_position,\\n\\n    CAST(r.[position] AS SMALLINT) AS final_position,\\n\\n    CAST(r.positionOrder AS SMALLINT) AS position_order,\\n\\n    CAST(r.points AS DECIMAL(6,2)) AS points,\\n\\n    CAST(r.laps AS SMALLINT) AS laps_completed,\\n\\n    CAST(r.milliseconds AS BIGINT) AS race_time_ms,\\n\\n    DATEDIFF(\\n        MILLISECOND,\\n        CAST(\\'00:00:00\\' AS TIME(3)),\\n        TRY_CAST(\\n            CONCAT(\\'00:\\', r.fastestLapTime)\\n            AS TIME(3)\\n        )\\n    ) AS fastest_lap_ms,\\n\\n    CAST(r.fastestLapSpeed AS DECIMAL(6,3))\\n        AS fastest_lap_speed_kph,\\n\\n    CAST(\\n        CASE\\n            WHEN r.[position] = 1 THEN 1\\n            ELSE 0\\n        END AS TINYINT\\n    ) AS is_win,\\n\\n    CAST(\\n        CASE\\n            WHEN r.[position] BETWEEN 1 AND 3 THEN 1\\n            ELSE 0\\n        END AS TINYINT\\n    ) AS is_podium,\\n\\n    CAST(\\n        CASE\\n            WHEN s.is_finished_flag = 1 THEN 0\\n            ELSE 1\\n        END AS TINYINT\\n    ) AS is_dnf,\\n\\n    CAST(\\n        CASE\\n            WHEN r.grid > 0\\n                 AND r.[position] IS NOT NULL\\n            THEN r.grid - r.[position]\\n            ELSE NULL\\n        END AS SMALLINT\\n    ) AS positions_gained,\\n\\n    CAST(\\n        DATEDIFF(DAY, d.dob, ra.race_date) / 365.2425\\n        AS DECIMAL(4,1)\\n    ) AS driver_age_at_race\\n\\nFROM silver.results r\\n\\nINNER JOIN silver.races sr\\n    ON r.raceId = sr.raceId\\n\\nINNER JOIN gold.dim_race ra\\n    ON r.raceId = ra.race_id\\n\\nINNER JOIN gold.dim_date dt\\n    ON sr.[date] = dt.full_date\\n\\nINNER JOIN gold.dim_driver d\\n    ON r.driverId = d.driver_id\\n\\nINNER JOIN gold.dim_constructor c\\n    ON r.constructorId = c.constructor_id\\n\\nINNER JOIN gold.dim_circuit ci\\n    ON sr.circuitId = ci.circuit_id\\n\\nINNER JOIN gold.dim_status s\\n    ON r.statusId = s.status_id\\n\\nWHERE r.points >= 0',",
-						"     format: 'query') ~> SourceResults",
-						"SourceResults sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          result_sk as long,",
-						"          result_id as integer,",
-						"          race_sk as integer,",
-						"          date_sk as integer,",
-						"          driver_sk as integer,",
-						"          constructor_sk as integer,",
-						"          circuit_sk as integer,",
-						"          status_sk as integer,",
-						"          grid_position as integer,",
-						"          final_position as integer,",
-						"          position_order as integer,",
-						"          points as decimal(6,2),",
-						"          laps_completed as integer,",
-						"          race_time_ms as long,",
-						"          fastest_lap_ms as integer,",
-						"          fastest_lap_speed_kph as decimal(6,3),",
-						"          is_win as integer,",
-						"          is_podium as integer,",
-						"          is_dnf as integer,",
-						"          positions_gained as integer,",
-						"          driver_age_at_race as decimal(4,1),",
-						"          {_loaded_at} as timestamp",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     truncate:true,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError',",
-						"     mapColumn(",
-						"          result_id,",
-						"          race_sk,",
-						"          date_sk,",
-						"          driver_sk,",
-						"          constructor_sk,",
-						"          circuit_sk,",
-						"          status_sk,",
-						"          grid_position,",
-						"          final_position,",
-						"          position_order,",
-						"          points,",
-						"          laps_completed,",
-						"          race_time_ms,",
-						"          fastest_lap_ms,",
-						"          fastest_lap_speed_kph,",
-						"          is_win,",
-						"          is_podium,",
-						"          is_dnf,",
-						"          positions_gained,",
-						"          driver_age_at_race",
-						"     )) ~> SinkFactRaceResults"
-					]
-				}
-			},
-			"dependsOn": []
-		},
-		{
-			"name": "[concat(parameters('factoryName'), '/DF_Gold_FactPitStops')]",
-			"type": "Microsoft.DataFactory/factories/dataflows",
-			"apiVersion": "2018-06-01",
-			"properties": {
-				"folder": {
-					"name": "Gold"
-				},
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"dataset": {
-								"referenceName": "Silver_PitStops_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SourcePitStops"
-						}
-					],
-					"sinks": [
-						{
-							"dataset": {
-								"referenceName": "Gold_FactPitStops_SQL",
-								"type": "DatasetReference"
-							},
-							"name": "SinkFactPitStops"
-						}
-					],
-					"transformations": [],
-					"scriptLines": [
-						"source(output(",
-						"          race_sk as integer,",
-						"          date_sk as integer,",
-						"          driver_sk as integer,",
-						"          constructor_sk as integer,",
-						"          circuit_sk as integer,",
-						"          stop_number as integer,",
-						"          lap_number as short,",
-						"          duration_ms as integer,",
-						"          duration_sec as decimal(8,3)",
-						"     ),",
-						"     allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     isolationLevel: 'READ_UNCOMMITTED',",
-						"     query: 'SELECT\\n    dr.race_sk,\\n    dd.date_sk,\\n    dp.driver_sk,\\n    dc.constructor_sk,\\n    dci.circuit_sk,\\n\\n    CAST(ps.[stop] AS TINYINT) AS stop_number,\\n    CAST(ps.lap AS SMALLINT) AS lap_number,\\n    CAST(ps.milliseconds AS INT) AS duration_ms,\\n\\n    CAST(\\n        ps.milliseconds / 1000.0\\n        AS DECIMAL(8,3)\\n    ) AS duration_sec\\n\\nFROM silver.pit_stops ps\\n\\nINNER JOIN silver.races r\\n    ON ps.raceId = r.raceId\\n\\nINNER JOIN silver.results res\\n    ON ps.raceId = res.raceId\\n    AND ps.driverId = res.driverId\\n\\nINNER JOIN gold.dim_race dr\\n    ON ps.raceId = dr.race_id\\n\\nINNER JOIN gold.dim_date dd\\n    ON r.[date] = dd.full_date\\n\\nINNER JOIN gold.dim_driver dp\\n    ON ps.driverId = dp.driver_id\\n\\nINNER JOIN gold.dim_constructor dc\\n    ON res.constructorId = dc.constructor_id\\n\\nINNER JOIN gold.dim_circuit dci\\n    ON r.circuitId = dci.circuit_id\\n\\nWHERE ps.[stop] BETWEEN 1 AND 255\\n    AND ps.lap BETWEEN 1 AND 32767\\n    AND ps.milliseconds > 0',",
-						"     format: 'query') ~> SourcePitStops",
-						"SourcePitStops sink(allowSchemaDrift: true,",
-						"     validateSchema: false,",
-						"     input(",
-						"          pit_stop_sk as long,",
-						"          race_sk as integer,",
-						"          date_sk as integer,",
-						"          driver_sk as integer,",
-						"          constructor_sk as integer,",
-						"          circuit_sk as integer,",
-						"          stop_number as integer,",
-						"          lap_number as integer,",
-						"          duration_ms as integer,",
-						"          duration_sec as decimal(8,3),",
-						"          {_loaded_at} as timestamp",
-						"     ),",
-						"     deletable:false,",
-						"     insertable:true,",
-						"     updateable:false,",
-						"     upsertable:false,",
-						"     truncate:true,",
-						"     format: 'table',",
-						"     skipDuplicateMapInputs: true,",
-						"     skipDuplicateMapOutputs: true,",
-						"     errorHandlingOption: 'stopOnFirstError',",
-						"     mapColumn(",
-						"          race_sk,",
-						"          date_sk,",
-						"          driver_sk,",
-						"          constructor_sk,",
-						"          circuit_sk,",
-						"          stop_number,",
-						"          lap_number,",
-						"          duration_ms,",
-						"          duration_sec",
-						"     )) ~> SinkFactPitStops"
 					]
 				}
 			},
