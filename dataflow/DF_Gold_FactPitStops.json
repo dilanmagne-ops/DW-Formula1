@@ -1,0 +1,83 @@
+{
+	"name": "DF_Gold_FactPitStops",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_PitStops_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourcePitStops"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Gold_FactPitStops_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkFactPitStops"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as short,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3)",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    dr.race_sk,\\n    dd.date_sk,\\n    dp.driver_sk,\\n    dc.constructor_sk,\\n    dci.circuit_sk,\\n\\n    CAST(ps.[stop] AS TINYINT) AS stop_number,\\n    CAST(ps.lap AS SMALLINT) AS lap_number,\\n    CAST(ps.milliseconds AS INT) AS duration_ms,\\n\\n    CAST(\\n        ps.milliseconds / 1000.0\\n        AS DECIMAL(8,3)\\n    ) AS duration_sec\\n\\nFROM silver.pit_stops ps\\n\\nINNER JOIN silver.races r\\n    ON ps.raceId = r.raceId\\n\\nINNER JOIN silver.results res\\n    ON ps.raceId = res.raceId\\n    AND ps.driverId = res.driverId\\n\\nINNER JOIN gold.dim_race dr\\n    ON ps.raceId = dr.race_id\\n\\nINNER JOIN gold.dim_date dd\\n    ON r.[date] = dd.full_date\\n\\nINNER JOIN gold.dim_driver dp\\n    ON ps.driverId = dp.driver_id\\n\\nINNER JOIN gold.dim_constructor dc\\n    ON res.constructorId = dc.constructor_id\\n\\nINNER JOIN gold.dim_circuit dci\\n    ON r.circuitId = dci.circuit_id\\n\\nWHERE ps.[stop] BETWEEN 1 AND 255\\n    AND ps.lap BETWEEN 1 AND 32767\\n    AND ps.milliseconds > 0',",
+				"     format: 'query') ~> SourcePitStops",
+				"SourcePitStops sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          pit_stop_sk as long,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3),",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms,",
+				"          duration_sec",
+				"     )) ~> SinkFactPitStops"
+			]
+		}
+	}
+}
