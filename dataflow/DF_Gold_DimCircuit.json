@@ -1,0 +1,78 @@
+{
+	"name": "DF_Gold_DimCircuit",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Circuits_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceCircuits"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Gold_DimCircuit_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkDimCircuit"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    circuitId AS circuit_id,\\n    circuitRef AS circuit_ref,\\n    [name] AS circuit_name,\\n    location,\\n    country,\\n    CAST(lat AS DECIMAL(9,6)) AS latitude,\\n    CAST(lng AS DECIMAL(9,6)) AS longitude,\\n    CAST(alt AS INT) AS altitude_m\\nFROM silver.circuits',",
+				"     format: 'query') ~> SourceCircuits",
+				"SourceCircuits sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_sk as integer,",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          circuit_id,",
+				"          circuit_ref,",
+				"          circuit_name,",
+				"          location,",
+				"          country,",
+				"          latitude,",
+				"          longitude,",
+				"          altitude_m",
+				"     )) ~> SinkDimCircuit"
+			]
+		}
+	}
+}
