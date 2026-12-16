@@ -1,0 +1,77 @@
+{
+	"name": "DF_Gold_DimDate",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Races_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceRaces"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Gold_DimDate_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkDimDate"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as short,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT DISTINCT\\n    CONVERT(INT, CONVERT(CHAR(8), [date], 112)) AS date_sk,\\n    [date] AS full_date,\\n    CAST(YEAR([date]) AS SMALLINT) AS [year],\\n    CONCAT((YEAR([date]) / 10) * 10, \\'s\\') AS decade,\\n    CAST(DATEPART(QUARTER, [date]) AS TINYINT) AS [quarter],\\n    CAST(MONTH([date]) AS TINYINT) AS [month],\\n    DATENAME(MONTH, [date]) AS month_name,\\n    DATENAME(WEEKDAY, [date]) AS day_of_week\\nFROM silver.races\\nWHERE [date] IS NOT NULL',",
+				"     format: 'query') ~> SourceRaces",
+				"SourceRaces sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          date_sk as integer,",
+				"          full_date as date,",
+				"          year as integer,",
+				"          decade as string,",
+				"          quarter as integer,",
+				"          month as integer,",
+				"          month_name as string,",
+				"          day_of_week as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          date_sk,",
+				"          full_date,",
+				"          year,",
+				"          decade,",
+				"          quarter,",
+				"          month,",
+				"          month_name,",
+				"          day_of_week",
+				"     )) ~> SinkDimDate"
+			]
+		}
+	}
+}

@@ -1,0 +1,81 @@
+{
+	"name": "DF_Gold_DimDriver",
+	"properties": {
+		"folder": {
+			"name": "Gold"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "Silver_Drivers_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SourceDrivers"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "Gold_DimDriver_SQL",
+						"type": "DatasetReference"
+					},
+					"name": "SinkDimDriver"
+				}
+			],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as short,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     query: 'SELECT\\n    driverId AS driver_id,\\n    driverRef AS driver_ref,\\n    CAST([number] AS SMALLINT) AS permanent_number,\\n    code AS driver_code,\\n    forename,\\n    surname,\\n    TRIM(CONCAT(forename, \\' \\', surname)) AS full_name,\\n    dob,\\n    COALESCE(NULLIF(TRIM(nationality), \\'\\'), \\'Unknown\\') AS nationality\\nFROM silver.drivers',",
+				"     format: 'query') ~> SourceDrivers",
+				"SourceDrivers sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_sk as integer,",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          full_name as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          driver_id,",
+				"          driver_ref,",
+				"          permanent_number,",
+				"          driver_code,",
+				"          forename,",
+				"          surname,",
+				"          full_name,",
+				"          dob,",
+				"          nationality",
+				"     )) ~> SinkDimDriver"
+			]
+		}
+	}
+}
