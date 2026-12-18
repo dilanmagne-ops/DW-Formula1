@@ -4765,6 +4765,9 @@
 						},
 						{
 							"name": "ConversionCircuits"
+						},
+						{
+							"name": "EliminarDuplicadoCircuits"
 						}
 					],
 					"scriptLines": [
@@ -4796,7 +4799,16 @@
 						"          lat = toDecimal(lat, 28, 10),",
 						"          lng = toDecimal(lng, 28, 10),",
 						"          alt = toDecimal(alt, 28, 10)) ~> ConversionCircuits",
-						"ConversionCircuits sink(allowSchemaDrift: true,",
+						"ConversionCircuits aggregate(groupBy(circuitId),",
+						"     circuitRef = first(circuitRef),",
+						"          name = first(name),",
+						"          location = first(location),",
+						"          country = first(country),",
+						"          lat = first(lat),",
+						"          lng = first(lng),",
+						"          alt = first(alt),",
+						"          url = first(url)) ~> EliminarDuplicadoCircuits",
+						"EliminarDuplicadoCircuits sink(allowSchemaDrift: true,",
 						"     validateSchema: false,",
 						"     input(",
 						"          circuitId as integer,",
